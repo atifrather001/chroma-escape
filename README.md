@@ -1,6 +1,23 @@
 # Chroma Escape
 
-A responsive sliding-block browser puzzle with original visuals and 36 deterministic, solvable levels. Inspired by the matching-exit puzzle genre; not affiliated with Rollic or Color Block Jam.
+A responsive sliding-block browser puzzle with original visuals and 48 deterministic, solvable levels. Inspired by the matching-exit puzzle genre; not affiliated with Rollic or Color Block Jam.
+
+## Version 4 — Inferno and boosters
+
+Inferno adds twelve original layouts, each with fourteen pieces occupying 37 of 44 available cells, seven empty cells, axis-restricted pieces, frozen pieces and ordered exits. No block can clear immediately from the starting position. Limits range from 90 to 68 seconds. All layouts have verified unassisted solutions; these are not claims of shortest routes or measured human difficulty. Precomputed layouts keep level loading fast on phones. Regenerate with `node generate-inferno.js`.
+
+Solid saturated colors replace the earlier pastel palette. Frozen blocks retain their color, with an ice outline and counter. Symbols remain available as a second matching cue.
+
+Four optional boosters, one use each per attempt, are available across the collections:
+
+- Freeze: pause the countdown for ten seconds (timed games only).
+- Hammer: reduce a frozen block's remaining requirement by one, or remove an unfrozen block.
+- Rocket: remove one chosen block, including a frozen block.
+- Vacuum: remove every block matching the selected block's color.
+
+Target a piece after choosing Hammer, Rocket or Vacuum. Tap the selected booster again to cancel. Undo restores the board but never refunds a used booster; strict modes also charge the usual five-second Undo penalty. Wins report whether boosters were used. Removing blocks with boosters advances gate and ice counters. No purchases, advertisements or accounts are required.
+
+Booster reference: https://rollic.helpshift.com/hc/de/24-color-block-jam/faq/1232-what-is-a-booster-what-are-they-for/?p=all. Our implementation uses the explicit rules above; it does not promise identical behavior for every original-game obstacle.
 
 ## Version 3 — Nightmare
 

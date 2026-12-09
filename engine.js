@@ -1,27 +1,32 @@
-export const colors = ['coral','blue','gold','mint','violet','pink','teal','orange','silver','lime','coral','navy'];
-export const symbols = ['●','◆','★','✚','⬟','♥','✦','▲','■','✿','●','✸'];
+import {infernoLayouts} from './inferno-layouts.js?v=4';
+export const colors = ['coral','blue','gold','mint','violet','pink','teal','orange','silver','lime','coral','navy','pink','pearl'];
+export const symbols = ['●','◆','★','✚','⬟','♥','✦','▲','■','✿','●','✸','♥','◇'];
+export const infernoNames=['Pressure test','Hard stop','Narrow escape','Crossfire','No shortcuts','Deadlock dance','The crucible','Point of no return','Red line','Last opening','Endgame','Inferno'];
+export const infernoLevel=index=>structuredClone(infernoLayouts[index]);
 export const nightmareNames=['No breathing room','Pressure chamber','Gridlock','Cold calculation','Exit strategy','The squeeze','Locked in','No second chances','Critical path','Pressure cooker','Last breath','Checkmate'];
-export function nightmareLevel(index){
+export function nightmareLevel(index,brutal=false){
  const p=advancedLevel(0);p.name=nightmareNames[index];p.total=12;
  let blocks=structuredClone(p.home);
  blocks[1].h=3;blocks[1].gate.size=3;
  blocks[7].x=3;blocks[7].w=3;
  blocks.push({id:10,x:1,y:2,w:2,h:2,gate:{side:'top',at:1,size:2}});
  blocks.push({id:11,x:2,y:4,w:1,h:3,gate:{side:'bottom',at:2,size:1}});
- const order=[0,10,6,1,4,7,8,9,3,5,11,2];
- for(const b of blocks)b.gate.unlock=b.id===10?0:order.indexOf(b.id);
- blocks[4].frozen=3;blocks[2].frozen=7;
+ const order=brutal?[0,10,6,1,4,7,8,9,3,5,12,11,2,13]:[0,10,6,1,4,7,8,9,3,5,11,2];
+ if(brutal){p.total=14;blocks.push({id:12,x:1,y:5,w:1,h:1,gate:{side:'bottom',at:0,size:2}});blocks.push({id:13,x:5,y:7,w:1,h:1,gate:{side:'bottom',at:5,size:1}});blocks[7].axis='x';blocks[11].axis='y';}
+ for(const b of blocks)b.gate.unlock=b.id===10?0:b.id===12?9:order.indexOf(b.id);
+ if(!brutal){blocks[4].frozen=3;blocks[2].frozen=7;}else{blocks[13].frozen=5;}
  const home=structuredClone(blocks),trail=[],seen=new Map();
  const key=s=>s.map(b=>`${b.x},${b.y}`).join(';');seen.set(key(blocks),0);
  let seed=8801+index*7919;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  let best=blocks,bestTrail=[],score=-1;
- for(let i=0;i<14000;i++){
+ for(let i=0;i<(brutal?60000:14000);i++){
   const b=blocks[Math.floor(rand()*blocks.length)],[dx,dy]=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(rand()*4)];
   const next=move(blocks,b.id,dx,dy,false,p);if(!next)continue;
   blocks=next;const k=key(blocks);
   if(seen.has(k)){const len=seen.get(k);trail.length=len;for(const [state,at] of seen)if(at>len)seen.delete(state);}
   else {trail.push({id:b.id,dx,dy});seen.set(k,trail.length);}
-  const distance=blocks.reduce((s,q)=>s+Math.abs(q.x-home[q.id].x)+Math.abs(q.y-home[q.id].y),0);
+  if(brutal&&[0,10].some(id=>move(blocks,id,0,-1,true,p)?.length<blocks.length))continue;
+  const distance=blocks.reduce((s,q)=>s+(brutal&&[0,10].includes(q.id)?5:1)*(Math.abs(q.x-home[q.id].x)+Math.abs(q.y-home[q.id].y)),0);
   if(distance>score){score=distance;best=blocks;bestTrail=structuredClone(trail);}
  }
  const solution=bestTrail.toReversed().map(m=>({id:m.id,dx:-m.dx,dy:-m.dy}));
@@ -29,7 +34,7 @@ export function nightmareLevel(index){
  for(const id of order){const b=state.find(b=>b.id===id),[dx,dy]=({top:[0,-1],bottom:[0,1],left:[-1,0],right:[1,0]})[b.gate.side];
   while(state.some(q=>q.id===id)){const next=move(state,id,dx,dy,true,p);if(!next)throw Error('Invalid nightmare witness');state=next;solution.push({id,dx,dy});}
  }
- return {...p,home,blocks:best,trail:bestTrail,solution,seconds:Math.max(75,120-index*4),displacement:score};
+ return {...p,name:brutal?infernoNames[index]:p.name,home,blocks:best,trail:bestTrail,solution,seconds:brutal?90-index*2:Math.max(75,120-index*4),displacement:score};
 }
 export const names = ['First light','Cross paths','A little shuffle','Room to move','Color current','The exchange','Tight corners','Side by side','Traffic lights','Changing lanes','Full spectrum','One last dance'];
 export const advancedNames = ['The courtyard','Around the bend','Close quarters','Break the ice','Patient passage','One by one','The bottleneck','Deep freeze','Chain reaction','The long way','Perfect order','The final jam'];
@@ -38,6 +43,7 @@ export function remainingLock(b, board, blocks, gate=false) {return Math.max(0,(
 export function move(blocks, id, dx, dy, exits = true, board={width:6,height:6,walls:[],total:blocks.length}) {
   if (Math.abs(dx)+Math.abs(dy)!==1) return null;
   const b=blocks.find(b=>b.id===id); if(!b)return null;
+  if((b.axis==='x'&&dy)||(b.axis==='y'&&dx))return null;
   if(remainingLock(b,board,blocks))return null;
   const n={...b,x:b.x+dx,y:b.y+dy};
   const width=board.width,height=board.height;
@@ -96,3 +102,4 @@ export function level(index){
   }
   return {blocks,home,trail,name:names[index],seconds:180+index*15};
 }
+
