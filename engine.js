@@ -1,5 +1,36 @@
-export const colors = ['coral','blue','gold','mint','violet','pink','teal','orange','silver','lime'];
-export const symbols = ['●','◆','★','✚','⬟','♥','✦','▲','■','✿'];
+export const colors = ['coral','blue','gold','mint','violet','pink','teal','orange','silver','lime','coral','navy'];
+export const symbols = ['●','◆','★','✚','⬟','♥','✦','▲','■','✿','●','✸'];
+export const nightmareNames=['No breathing room','Pressure chamber','Gridlock','Cold calculation','Exit strategy','The squeeze','Locked in','No second chances','Critical path','Pressure cooker','Last breath','Checkmate'];
+export function nightmareLevel(index){
+ const p=advancedLevel(0);p.name=nightmareNames[index];p.total=12;
+ let blocks=structuredClone(p.home);
+ blocks[1].h=3;blocks[1].gate.size=3;
+ blocks[7].x=3;blocks[7].w=3;
+ blocks.push({id:10,x:1,y:2,w:2,h:2,gate:{side:'top',at:1,size:2}});
+ blocks.push({id:11,x:2,y:4,w:1,h:3,gate:{side:'bottom',at:2,size:1}});
+ const order=[0,10,6,1,4,7,8,9,3,5,11,2];
+ for(const b of blocks)b.gate.unlock=b.id===10?0:order.indexOf(b.id);
+ blocks[4].frozen=3;blocks[2].frozen=7;
+ const home=structuredClone(blocks),trail=[],seen=new Map();
+ const key=s=>s.map(b=>`${b.x},${b.y}`).join(';');seen.set(key(blocks),0);
+ let seed=8801+index*7919;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ let best=blocks,bestTrail=[],score=-1;
+ for(let i=0;i<14000;i++){
+  const b=blocks[Math.floor(rand()*blocks.length)],[dx,dy]=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(rand()*4)];
+  const next=move(blocks,b.id,dx,dy,false,p);if(!next)continue;
+  blocks=next;const k=key(blocks);
+  if(seen.has(k)){const len=seen.get(k);trail.length=len;for(const [state,at] of seen)if(at>len)seen.delete(state);}
+  else {trail.push({id:b.id,dx,dy});seen.set(k,trail.length);}
+  const distance=blocks.reduce((s,q)=>s+Math.abs(q.x-home[q.id].x)+Math.abs(q.y-home[q.id].y),0);
+  if(distance>score){score=distance;best=blocks;bestTrail=structuredClone(trail);}
+ }
+ const solution=bestTrail.toReversed().map(m=>({id:m.id,dx:-m.dx,dy:-m.dy}));
+ let state=home;
+ for(const id of order){const b=state.find(b=>b.id===id),[dx,dy]=({top:[0,-1],bottom:[0,1],left:[-1,0],right:[1,0]})[b.gate.side];
+  while(state.some(q=>q.id===id)){const next=move(state,id,dx,dy,true,p);if(!next)throw Error('Invalid nightmare witness');state=next;solution.push({id,dx,dy});}
+ }
+ return {...p,home,blocks:best,trail:bestTrail,solution,seconds:Math.max(75,120-index*4),displacement:score};
+}
 export const names = ['First light','Cross paths','A little shuffle','Room to move','Color current','The exchange','Tight corners','Side by side','Traffic lights','Changing lanes','Full spectrum','One last dance'];
 export const advancedNames = ['The courtyard','Around the bend','Close quarters','Break the ice','Patient passage','One by one','The bottleneck','Deep freeze','Chain reaction','The long way','Perfect order','The final jam'];
 export const cells = b => b.cells || Array.from({length:b.w*b.h},(_,i)=>[i%b.w,Math.floor(i/b.w)]);

@@ -1,6 +1,14 @@
 # Chroma Escape
 
-A responsive sliding-block browser puzzle with original visuals and 24 deterministic, solvable levels. Inspired by the matching-exit puzzle genre; not affiliated with Rollic or Color Block Jam.
+A responsive sliding-block browser puzzle with original visuals and 36 deterministic, solvable levels. Inspired by the matching-exit puzzle genre; not affiliated with Rollic or Color Block Jam.
+
+## Version 3 — Nightmare
+
+Twelve new boards fill 35 of 44 available cells (about 80%, compared with 26/44 in Advanced). Twelve pieces include an L shape, two coral blocks sharing an exit, and long rectangular blocks. Exit counters enforce a clearing sequence and frozen pieces add constraints. Timers decrease from 120 to 76 seconds across the collection. These limits are an initial challenge setting, not a measured human difficulty rating.
+
+The board remains hidden until Start. Nightmare uses an absolute deadline: menus and background tabs do not pause it, moves are rejected after expiry, and Undo costs five seconds. Restart begins a fresh attempt. Classic and Advanced remain available with their previous progress.
+
+Tests replay complete legal solutions for every new board, validate density and overlap, check ordered exits, and verify deadline and penalty arithmetic. The stored solution witnesses are not claimed to be shortest paths; there is no literal “50× harder” measurement.
 
 Play at https://atifrather001.github.io/chroma-escape/.
 
