@@ -1,5 +1,9 @@
 # Chroma Escape
 
+**[Play Chroma Escape](https://atifrather001.github.io/chroma-escape/)**
+
+![Chroma Escape](preview.png)
+
 A responsive sliding-block browser puzzle with original visuals and 48 deterministic, solvable levels. Inspired by the matching-exit puzzle genre; not affiliated with Rollic or Color Block Jam.
 
 ## Version 4 — Inferno and boosters
